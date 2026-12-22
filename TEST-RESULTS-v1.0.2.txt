@@ -1,0 +1,43 @@
+✔ integer pence and invalid precision (3.341806ms)
+✔ payday clamp and leap year (3.128405ms)
+✔ annual recurring anchor (0.323091ms)
+✔ debt repayment updates funding account and budget once (25.113796ms)
+✔ fee portion does not reduce principal (0.446858ms)
+✔ edit replaces linked movement (0.652252ms)
+✔ overpayment and invalid transaction rollback (2.602929ms)
+✔ transfer does not inflate household income or outgoings (0.678823ms)
+✔ child gift not household income and deposit reduces cash (0.851085ms)
+✔ repayment calculator and zero interest (0.616186ms)
+✔ savings compounding and tax year (0.241835ms)
+✔ invalid imported schema rejected (0.32803ms)
+✔ regular payment replaces planned pot item (3.046399ms)
+✔ transfers between adult pots conserve savings and cash (0.90124ms)
+✔ future actual payment rejected (0.276867ms)
+✔ all 25 routes render for demo and empty workspace without exceptions (128.236715ms)
+✔ individual debt calculator renders from selected debt (7.569682ms)
+✔ AES-GCM backup authenticates ciphertext and rejects wrong passwords (837.212946ms)
+✔ random salt and IV for repeated backups (303.951467ms)
+✔ static database security checks (not a live authorization test) (2.427588ms)
+✔ malformed foreign references rejected (1.23559ms)
+✔ browser restart restores same household, tokens only (not password or financial data) (10.862244ms)
+✔ migrates tab-only v1 session to persistent storage (5.761999ms)
+✔ different project cannot reuse persisted session (6.13241ms)
+✔ concurrent requests refresh token once and persist rotation (6.448791ms)
+✔ Web Lock serializes renewals across tabs without updating ledger revision (5.770354ms)
+✔ stale tab persistence cannot overwrite rotated credentials (10.957199ms)
+✔ expired rejected session is cleared (7.102826ms)
+✔ network error retains session and warns about pending edits even on browser restart (4.804004ms)
+✔ another tab cannot silently clear a pending edit (9.875505ms)
+✔ local signout clears persistent session; stale tab cannot resurrect it (8.197392ms)
+✔ late renewal response cannot resurrect a logged-out session (3.666106ms)
+✔ refresh resumes authorized household from server without password entry (66.059284ms)
+✔ refresh with unsynced edits does not silently fetch or overwrite server values (3.266441ms)
+✔ storage logout in another tab hides financial dashboard (7.053243ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1401.657361
