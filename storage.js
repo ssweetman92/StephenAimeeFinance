@@ -1,0 +1,18 @@
+const Vault={
+ async key(pass,salt){let raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
+ b64:a=>btoa(String.fromCharCode(...a)),un:s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),
+ async encrypt(data,pass){if(pass.length<12)throw Error('Use a passphrase of at least 12 characters.');let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await this.key(pass,salt),bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data))));return JSON.stringify({version:1,salt:this.b64(salt),iv:this.b64(iv),cipher:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')})},
+ async decrypt(text,pass){let o=JSON.parse(text);if(o.version!==1||typeof o.cipher!=='string'||o.cipher.length>40000000)throw Error('Invalid backup');let key=await this.key(pass,this.un(o.salt)),bytes=Uint8Array.from(o.cipher.match(/../g),x=>parseInt(x,16));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:this.un(o.iv)},key,bytes)))}
+};
+const Cloud={
+ config:null,session:null,house:null,version:0,ws:null,
+ async req(path,body,method='POST',auth=true){let c=this.config;if(!c)throw Error('Configure Supabase first');let headers={apikey:c.key,'Content-Type':'application/json'};if(auth&&this.session)headers.Authorization='Bearer '+this.session.access_token;let r=await fetch(c.url.replace(/\/$/,'')+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.message||j?.msg||j?.error_description||'Request failed: '+r.status);return j},
+ async login(email,password){this.session=await this.req('/auth/v1/token?grant_type=password',{email,password},'POST',false);return this.session},
+ async signup(email,password){return this.req('/auth/v1/signup',{email,password},'POST',false)},
+ async refresh(){if(this.session&&this.session.expires_at<Date.now()/1000+60)this.session=await this.req('/auth/v1/token?grant_type=refresh_token',{refresh_token:this.session.refresh_token},'POST',false)},
+ async rpc(n,p={}){await this.refresh();return this.req('/rest/v1/rpc/'+n,p)},
+ async load(){let r=await this.rpc('cf_load',{hid:this.house});return r},
+ async save(data){let r=await this.rpc('cf_save',{hid:this.house,expected:this.version,doc:data});if(r===null||r<0)throw Error('CONFLICT: another device changed the workspace.');this.version=r;return r},
+ connect(callback){this.disconnect();if(!this.session||!this.house)return;let url=this.config.url.replace(/^https/,'wss').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(this.config.key)+'&vsn=1.0.0',ws=this.ws=new WebSocket(url),ref=0;ws.onopen=()=>{ws.send(JSON.stringify({topic:'realtime:cf-'+this.house,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'UPDATE',schema:'public',table:'cf_workspaces',filter:'id=eq.'+this.house}]},access_token:this.session.access_token},ref:String(++ref)}));this.heartbeat=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}))},25000)};ws.onmessage=e=>{try{if(JSON.parse(e.data).event==='postgres_changes')callback()}catch{}};ws.onclose=()=>clearInterval(this.heartbeat)},
+ disconnect(){clearInterval(this.heartbeat);this.ws?.close();this.ws=null}
+};

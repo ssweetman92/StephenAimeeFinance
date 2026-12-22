@@ -1,0 +1,33 @@
+
+> couples-finance@1.0.0 test
+> node --test tests/finance.test.cjs tests/security.test.cjs tests/render.test.cjs
+
+✔ integer pence and invalid precision (10.173703ms)
+✔ payday clamp and leap year (19.818278ms)
+✔ annual recurring anchor (12.895422ms)
+✔ debt repayment updates funding account and budget once (92.261751ms)
+✔ fee portion does not reduce principal (5.83135ms)
+✔ edit replaces linked movement (9.020672ms)
+✔ overpayment and invalid transaction rollback (3.664843ms)
+✔ transfer does not inflate household income or outgoings (5.255794ms)
+✔ child gift not household income and deposit reduces cash (6.123118ms)
+✔ repayment calculator and zero interest (3.033436ms)
+✔ savings compounding and tax year (3.752596ms)
+✔ invalid imported schema rejected (6.486614ms)
+✔ regular payment replaces planned pot item (8.592947ms)
+✔ transfers between adult pots conserve savings and cash (4.780313ms)
+✔ future actual payment rejected (0.250911ms)
+✔ all 25 routes render for demo and empty workspace without exceptions (565.893895ms)
+✔ individual debt calculator renders from selected debt (49.0491ms)
+✔ AES-GCM backup authenticates ciphertext and rejects wrong passwords (2974.475987ms)
+✔ random salt and IV for repeated backups (1103.668078ms)
+✔ static database security checks (not a live authorization test) (15.507392ms)
+✔ malformed foreign references rejected (16.77178ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5815.839948
